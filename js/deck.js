@@ -9,10 +9,10 @@ const Game = (function()
      const suitColours = {'s': 'black', 'd': 'red', 'h': 'red', 'c': 'black'};
      const numbers = ['a', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'j', 'q', 'k'];
      
-     function Game()
+     function Game(columns)
      {
 	 this.availableMoves = 0
-	 this.table = [[],[],[],[],[],[],[],[]];
+	 this.table = columns || [[],[],[],[],[],[],[],[]];
 	 this.moveHistory = [];
 	 this.freecells = ['','','',''];
 	 this.home = [[],[],[],[]]
@@ -20,6 +20,11 @@ const Game = (function()
 	 this.selectedColumn = -1;
 	 this.selectedRows = [];
 	 this.playerHasWon = false;
+	 if(columns)
+	 {
+	     return;
+	 }
+
 	 let deck = suits.map(function(s)
 			      {
 				  return numbers.map(function(n)
@@ -54,6 +59,47 @@ const Game = (function()
 	 }
 	 
      }
+
+     Game.parseDeal = function(text)
+     {
+	 const lines = text.trim().toLowerCase().split(/\r?\n/);
+	 if(lines.length != 8)
+	 {
+	     return {error: 'Enter eight columns, one per line.'};
+	 }
+
+	 const seen = new Set();
+	 const columns = [];
+	 for(const line of lines)
+	 {
+	     const column = [];
+	     for(const token of line.trim().split(/\s+/))
+	     {
+		 const suit = token.slice(-1);
+		 const rank = token.slice(0, -1);
+		 const value = rank == 't' ? '10' : rank;
+		 if(!suits.includes(suit) || !numbers.includes(value))
+		 {
+		     return {error: 'Invalid card in column ' + (columns.length + 1) + '. Use ranks and suits like AS, 10H or QC.'};
+		 }
+
+		 const card = suit + value;
+		 if(seen.has(card))
+		 {
+		     return {error: (value + suit).toUpperCase() + ' is repeated in column ' + (columns.length + 1) + '.'};
+		 }
+		 seen.add(card);
+		 column.push(card);
+	     }
+	     columns.push(column);
+	 }
+
+	 if(seen.size != 52)
+	 {
+	     return {error: 'Found ' + seen.size + ' cards. Use all 52 cards once.'};
+	 }
+	 return {columns};
+     };
 
      Game.prototype.undo = function()
      {

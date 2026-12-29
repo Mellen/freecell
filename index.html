@@ -12,9 +12,23 @@
 	  <button title="undo" @click="game.undo()">&#9100;</button>
 	</p>
 	<p id="new-game-container">
+	  <button id="custom-deal" @click="editDeal">Custom deal</button>
 	  <button title="new game" @click="newGame()">&#x1F0A1;&#x1F0B1;&#x1F0C1;&#x1F0D1;</button>
 	</p>
       </div>
+      <dialog ref="dealDialog" aria-labelledby="deal-title" id="deal-dialog">
+	<form @submit.prevent="startDeal">
+	  <h2 id="deal-title">Custom deal</h2>
+	  <label for="deal-cards">Enter one column per line, top card first.</label>
+	  <p id="deal-hint">Use all 52 cards once. Write the rank followed by the suit (S, H, D, C), e.g. AS 10H QD KC.</p>
+	  <textarea id="deal-cards" v-model="dealText" rows="8" autofocus spellcheck="false"
+		    aria-describedby="deal-hint deal-error" :aria-invalid="!!dealError" @input="dealError = ''"></textarea>
+	  <p id="deal-error" role="alert">{{ dealError }}</p>
+	  <p>Starting this deal replaces the current game.</p>
+	  <button type="button" @click="dealDialog.close()">Cancel</button>
+	  <button type="submit">Start deal</button>
+	</form>
+      </dialog>
       <div id="card-grid">
 	<div :class="'column1 freecell ' + freecellExtraClasses(0)">
 	  <img :alt="cardToCardName(game.freecells[0])" :src="getFreecell(0)" @click="game.selectDropFreecell(0)">
