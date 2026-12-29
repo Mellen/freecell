@@ -1,4 +1,4 @@
-const { createApp, ref, reactive } = Vue;
+const { createApp, ref } = Vue;
 const { cardBlobURLs } = cardImages;
 
 const wait = new Promise(r => setTimeout(r, 300));
@@ -9,11 +9,38 @@ const app = createApp(
     {
 	setup()
 	{
-	    const game = reactive(new Game());
+	    const game = ref(new Game());
+	    const dealDialog = ref(null);
+	    const dealText = ref('');
+	    const dealError = ref('');
+	    let openingDeal = game.value.table.map(column =>
+		column.map(card => card.slice(1) + card[0]).join(' ')
+	    ).join('\n').toUpperCase();
+
+	    function editDeal()
+	    {
+		dealText.value = openingDeal;
+		dealError.value = '';
+		dealDialog.value.showModal();
+	    }
+
+	    function startDeal()
+	    {
+		const result = Game.parseDeal(dealText.value);
+		if(result.error)
+		{
+		    dealError.value = result.error;
+		    return;
+		}
+		openingDeal = dealText.value.trim();
+		game.value = new Game(result.columns);
+		dealDialog.value.close();
+	    }
+
 	    function cardClass(cardi, rowi)
 	    {
 		let cls = ''
-		let isLast = game.isLastInColumn(cardi, rowi);
+		let isLast = game.value.isLastInColumn(cardi, rowi);
 		let columnClass = 'column'+(cardi+1);
 
 		if(isLast)
@@ -21,7 +48,7 @@ const app = createApp(
 		    cls = 'last ';
 		}
 
-		if(game.selectedColumn == cardi && game.selectedRows.includes(rowi))
+		if(game.value.selectedColumn == cardi && game.value.selectedRows.includes(rowi))
 		{
 		    cls += 'selected ';
 		}
@@ -32,28 +59,28 @@ const app = createApp(
 	    }
 	    function freecellExtraClasses(cellIndex)
 	    {
-		return game.freecellSelected(cellIndex) ? 'selected' : '';
+		return game.value.freecellSelected(cellIndex) ? 'selected' : '';
 	    }
 	    function getFreecell(index)
 	    {
-		if(game.freecells[index] == '')
+		if(game.value.freecells[index] == '')
 		{
 		    return cardToBlobURL('blank');
 		}
 		else
 		{
-		    return cardToBlobURL(game.freecells[index]);
+		    return cardToBlobURL(game.value.freecells[index]);
 		}
 	    }
 	    function getHome(index)
 	    {
-		if(game.home[index].length == 0)
+		if(game.value.home[index].length == 0)
 		{
 		    return cardToBlobURL('blank');
 		}
 		else
 		{
-		    return cardToBlobURL(game.home[index].at(-1));
+		    return cardToBlobURL(game.value.home[index].at(-1));
 		}
 	    }
 	    function newGame()
@@ -118,6 +145,7 @@ const app = createApp(
 		getHome,
 		freecellExtraClasses,
 		newGame,
+		dealDialog, dealText, dealError, editDeal, startDeal,
 		cardToCardName,
 		cardToBlobURL
 	    };

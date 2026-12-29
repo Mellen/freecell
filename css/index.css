@@ -19,7 +19,7 @@ body
 #buttons
 {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto 1fr;
 }
 
 #undo-container
@@ -39,6 +39,56 @@ body
     font-size: 2em;
     border-radius: 0.65em;
     padding:5px;
+}
+
+#new-game-container #custom-deal
+{
+    font-size: 1.1em;
+    vertical-align: 0.25em;
+    margin-right: 0.5em;
+}
+
+#deal-dialog
+{
+    max-width: min(25em, 80vw);
+    border: 2px solid #12482b;
+    border-radius: 0.65em;
+    font-family: sans-serif;
+}
+
+#deal-dialog h2
+{
+    margin-top: 0;
+}
+
+#deal-dialog button
+{
+    font-size: 1em;
+    padding: 0.4em 0.8em;
+    border-radius: 0.4em;
+}
+
+#deal-dialog button[type="submit"]
+{
+    margin-left: 0.5em;
+    color: white;
+    background: #006219;
+    border: 2px solid #004b13;
+}
+
+#deal-dialog textarea
+{
+    box-sizing: border-box;
+    width: 100%;
+    font: 16px/1.5 monospace;
+    padding: 0.4em;
+    white-space: pre;
+    resize: vertical;
+}
+
+#deal-dialog [role="alert"]
+{
+    color: #a00000;
 }
 
 img
